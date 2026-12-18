@@ -83,3 +83,18 @@ export async function issueSeed(input:{
   if(error) throw error;
   return data;
 }
+
+
+export async function getPendingFarmerApplications(){
+  if(!supabase) return [];
+  const {data,error}=await supabase.from('farmer_applications')
+    .select('id,user_id,farm_name,description,status,created_at,profiles!farmer_applications_user_id_fkey(display_name,public_region)')
+    .eq('status','pending').order('created_at',{ascending:true});
+  if(error) throw error;
+  return data??[];
+}
+export async function reviewFarmerApplication(applicationId:string,approve:boolean){
+  if(!supabase) throw new Error('尚未設定 Supabase');
+  const {error}=await supabase.rpc('review_farmer_application',{p_application_id:applicationId,p_approve:approve});
+  if(error) throw error;
+}
