@@ -68,7 +68,7 @@ export default function MapPage(){
       <Pressable onPress={()=>setFilter('seed_bank')}><Pill active={filter==='seed_bank'}>公用種子庫</Pill></Pressable>
     </View>
     {loading?<Card><Sub>正在載入公開據點…</Sub></Card>:
-      <MapView style={s.map} initialRegion={region} region={region}>
+      <MapView style={s.map} initialRegion={region}>
         {filtered.filter(x=>x.resolvedLatitude!=null&&x.resolvedLongitude!=null).map(item=>
           <Marker
             key={item.id}
