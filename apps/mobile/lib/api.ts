@@ -42,3 +42,44 @@ export async function createGrowthPost(input:{seedId:string;title:string;body:st
 export async function getMyProfile(userId:string){ if(!supabase) return null; const {data,error}=await supabase.from('profiles').select('id,display_name,avatar_url,bio,public_region,role').eq('id',userId).single(); if(error) throw error; return data as any; }
 export async function searchSeeds(query:string){ if(!supabase) return []; let q=supabase.from('seeds').select('id,seed_code,seed_name,crop_name,variety_name,current_status,farming_method_code,region_code,native_local_tag,issuer_user_id').eq('record_status','active').limit(50); const trimmed=query.trim(); if(trimmed) q=q.or(`seed_code.ilike.%${trimmed}%,seed_name.ilike.%${trimmed}%,crop_name.ilike.%${trimmed}%,variety_name.ilike.%${trimmed}%`); const {data,error}=await q.order('created_at',{ascending:false}); if(error) throw error; return data??[]; }
 export async function getSeedPassport(seedCode:string){ if(!supabase) return null; const {data:seed,error}=await supabase.from('seeds').select('*,profiles!seeds_issuer_user_id_fkey(display_name,public_region)').eq('seed_code',seedCode).single(); if(error) throw error; const [{data:footprints},{data:history}]=await Promise.all([supabase.from('seed_transfer_footprints').select('from_region,to_region,created_at').eq('seed_id',seed.id).order('created_at',{ascending:true}),supabase.from('seed_status_history').select('status,created_at').eq('seed_id',seed.id).order('created_at',{ascending:false})]); return {seed,footprints:footprints??[],history:history??[]}; }
+
+
+export async function getMyFarmerApplication(userId:string){
+  if(!supabase) return null;
+  const {data,error}=await supabase.from('farmer_applications').select('id,farm_name,description,status,reviewed_at,created_at').eq('user_id',userId).order('created_at',{ascending:false}).limit(1).maybeSingle();
+  if(error) throw error;
+  return data;
+}
+export async function applyAsFarmer(userId:string,farmName:string,description:string){
+  if(!supabase) throw new Error('尚未設定 Supabase');
+  const {data,error}=await supabase.from('farmer_applications').insert({user_id:userId,farm_name:farmName.trim(),description:description.trim()}).select().single();
+  if(error) throw error;
+  return data;
+}
+export async function getSeedCodeMasters(){
+  if(!supabase) return {taxonomies:[],varieties:[],methods:[],regions:[]};
+  const [taxonomies,varieties,methods,regions]=await Promise.all([
+    supabase.from('taxonomy_codes').select('*').eq('is_active',true).order('code'),
+    supabase.from('variety_codes').select('*').eq('is_active',true).order('code'),
+    supabase.from('farming_method_codes').select('*').eq('is_active',true).order('code'),
+    supabase.from('region_codes').select('*').eq('is_active',true).order('country_name').order('region_name')
+  ]);
+  for(const r of [taxonomies,varieties,methods,regions]) if(r.error) throw r.error;
+  return {taxonomies:taxonomies.data??[],varieties:varieties.data??[],methods:methods.data??[],regions:regions.data??[]};
+}
+export async function issueSeed(input:{
+  taxonomyCode:string; varietyCode:string; farmingMethodCode:string; regionCode:string; harvestMonth:string;
+  seedName:string; cropName:string; varietyName:string; bestBefore?:string|null; nativeLocalTag:boolean;
+  description:string; cultivationNotes:string; recommendedSowingSeason:string; notes:string;
+}){
+  if(!supabase) throw new Error('尚未設定 Supabase');
+  const {data,error}=await supabase.rpc('issue_seed',{
+    p_taxonomy_code:input.taxonomyCode,p_variety_code:input.varietyCode,p_farming_method_code:input.farmingMethodCode,
+    p_region_code:input.regionCode,p_harvest_month:input.harvestMonth,p_seed_name:input.seedName,p_crop_name:input.cropName,
+    p_variety_name:input.varietyName,p_best_before:input.bestBefore||undefined,p_native_local_tag:input.nativeLocalTag,
+    p_description:input.description,p_cultivation_notes:input.cultivationNotes,
+    p_recommended_sowing_season:input.recommendedSowingSeason,p_notes:input.notes
+  });
+  if(error) throw error;
+  return data;
+}
