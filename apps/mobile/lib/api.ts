@@ -98,3 +98,64 @@ export async function reviewFarmerApplication(applicationId:string,approve:boole
   const {error}=await supabase.rpc('review_farmer_application',{p_application_id:applicationId,p_approve:approve});
   if(error) throw error;
 }
+
+
+export type PublicLocation = {
+  id:string;
+  owner_user_id:string|null;
+  location_type:'farm'|'seed_bank';
+  name:string;
+  address:string;
+  latitude:number|null;
+  longitude:number|null;
+  description:string;
+  opening_hours:string;
+  contact_text:string;
+  is_published:boolean;
+};
+
+export async function getPublicLocations():Promise<PublicLocation[]>{
+  if(!supabase) return [];
+  const {data,error}=await supabase.from('public_locations')
+    .select('id,owner_user_id,location_type,name,address,latitude,longitude,description,opening_hours,contact_text,is_published')
+    .eq('is_published',true)
+    .order('name');
+  if(error) throw error;
+  return (data??[]) as PublicLocation[];
+}
+
+export async function getPublicLocation(id:string):Promise<PublicLocation|null>{
+  if(!supabase) return null;
+  const {data,error}=await supabase.from('public_locations')
+    .select('id,owner_user_id,location_type,name,address,latitude,longitude,description,opening_hours,contact_text,is_published')
+    .eq('id',id).eq('is_published',true).maybeSingle();
+  if(error) throw error;
+  return data as PublicLocation|null;
+}
+
+export function getSeedPublicTarget(seedCode:string){
+  const base=(process.env.EXPO_PUBLIC_SEED_PUBLIC_BASE_URL||'').replace(/\/$/,'');
+  if(base) return base+'/seed/'+encodeURIComponent(seedCode);
+  return 'seedpassport://seed/'+encodeURIComponent(seedCode);
+}
+
+export function usingTemporarySeedQrTarget(){
+  return !process.env.EXPO_PUBLIC_SEED_PUBLIC_BASE_URL;
+}
+
+export async function uploadSeedPhoto(userId:string,uri:string){
+  if(!supabase) throw new Error('尚未設定 Supabase');
+  const response=await fetch(uri);
+  const blob=await response.blob();
+  const ext=(blob.type.split('/')[1]||'jpg').replace('jpeg','jpg');
+  const path=userId+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+  const {error}=await supabase.storage.from('seed-photos').upload(path,blob,{contentType:blob.type||'image/jpeg',upsert:false});
+  if(error) throw error;
+  return path;
+}
+
+export async function setSeedPhoto(seedId:string,path:string){
+  if(!supabase) throw new Error('尚未設定 Supabase');
+  const {error}=await supabase.rpc('set_seed_photo',{p_seed_id:seedId,p_path:path});
+  if(error) throw error;
+}
