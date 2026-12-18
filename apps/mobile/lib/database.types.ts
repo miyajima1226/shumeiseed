@@ -1053,6 +1053,10 @@ export type Database = {
         Args: { p_application_id: string; p_approve: boolean }
         Returns: undefined
       }
+      set_seed_photo: {
+        Args: { p_path: string; p_seed_id: string }
+        Returns: undefined
+      }
       soft_delete_growth_post: {
         Args: { p_post_id: string }
         Returns: undefined
