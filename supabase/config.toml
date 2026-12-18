@@ -1,0 +1,1 @@
+[functions.seed-passport]\nverify_jwt = false\n
