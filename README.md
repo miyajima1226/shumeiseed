@@ -49,3 +49,23 @@ The core migration deliberately separates public seed identity from private owne
 All exposed tables receive explicit Postgres grants and RLS policies.
 
 See `docs/PHASE-2.md` for current implementation status.
+
+
+## Production backend
+
+The active production-development Supabase project is:
+
+- Project: `shumeiseed_jp`
+- Project ref: `xrksbjyxnhycfushtsrf`
+- Region: `ap-northeast-1` (Tokyo)
+- API URL: `https://xrksbjyxnhycfushtsrf.supabase.co`
+
+The earlier Europe project is inactive and must not be used by the mobile app.
+
+Security verification after deployment:
+
+- 21 core public tables with RLS enabled
+- 3 Storage buckets with access policies
+- 7 public RPC entry points
+- Auth signup trigger installed
+- Supabase Security / Performance / Health Advisor: 0 warnings
