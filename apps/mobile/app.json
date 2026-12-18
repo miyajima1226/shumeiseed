@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "種子履歷",
+    "slug": "seed-passport",
+    "scheme": "seedpassport",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "允許種子履歷存取照片，以建立植物生長紀錄。",
+          "cameraPermission": "允許種子履歷使用相機拍攝植物生長紀錄。",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "允許種子履歷使用相機掃描種子 QR Code。"
+        }
+      ],
+      "expo-secure-store",
+      "expo-notifications"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "org.seedpassport.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "用於拍攝種植紀錄及掃描種子 QR Code。",
+        "NSPhotoLibraryUsageDescription": "用於選擇種植紀錄照片。"
+      }
+    },
+    "android": {
+      "package": "org.seedpassport.app"
+    }
+  }
+}
