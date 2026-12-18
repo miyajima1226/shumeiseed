@@ -3,7 +3,7 @@ import { feed as mockFeed, activities as mockActivities } from '@/lib/mock';
 import type { FeedItem, InventorySeed, NotificationItem } from '@/lib/types';
 import type { SeedStatus } from '@/lib/status';
 
-function publicUrl(bucket:string,path:string|null|undefined){ if(!supabase||!path) return ''; return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl; }
+export function publicUrl(bucket:string,path:string|null|undefined){ if(!supabase||!path) return ''; return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl; }
 function relativeTime(iso:string){ const ms=Date.now()-new Date(iso).getTime(); const h=Math.floor(ms/3600000); if(h<1) return `剛剛`; if(h<24) return `${h} 小時前`; return `${Math.floor(h/24)} 天前`; }
 
 export async function getPublicFeed():Promise<FeedItem[]>{
