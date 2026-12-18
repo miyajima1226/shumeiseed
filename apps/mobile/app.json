@@ -23,7 +23,13 @@
         }
       ],
       "expo-secure-store",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "允許種子履歷在地圖中解析合作農家位置。"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
@@ -33,7 +39,8 @@
       "bundleIdentifier": "org.seedpassport.app",
       "infoPlist": {
         "NSCameraUsageDescription": "用於拍攝種植紀錄及掃描種子 QR Code。",
-        "NSPhotoLibraryUsageDescription": "用於選擇種植紀錄照片。"
+        "NSPhotoLibraryUsageDescription": "用於選擇種植紀錄照片。",
+        "NSLocationWhenInUseUsageDescription": "用於在地圖中解析合作農家的公開地址。"
       }
     },
     "android": {
