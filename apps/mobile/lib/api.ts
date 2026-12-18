@@ -134,13 +134,13 @@ export async function getPublicLocation(id:string):Promise<PublicLocation|null>{
 }
 
 export function getSeedPublicTarget(seedCode:string){
-  const base=(process.env.EXPO_PUBLIC_SEED_PUBLIC_BASE_URL||'').replace(/\/$/,'');
-  if(base) return base+'/seed/'+encodeURIComponent(seedCode);
-  return 'seedpassport://seed/'+encodeURIComponent(seedCode);
+  const fallback='https://xrksbjyxnhycfushtsrf.supabase.co/functions/v1/seed-passport';
+  const base=(process.env.EXPO_PUBLIC_SEED_PUBLIC_BASE_URL||fallback).replace(/\/$/,'');
+  return base+'/'+encodeURIComponent(seedCode);
 }
 
 export function usingTemporarySeedQrTarget(){
-  return !process.env.EXPO_PUBLIC_SEED_PUBLIC_BASE_URL;
+  return false;
 }
 
 export async function uploadSeedPhoto(userId:string,uri:string){
