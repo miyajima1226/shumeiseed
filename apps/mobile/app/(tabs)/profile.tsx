@@ -22,6 +22,7 @@ export default function Profile(){
  <Menu label="通知中心" onPress={()=>router.push('/notifications')}/>
  <Menu label="種子資料庫" onPress={()=>router.push('/database')}/>
  {isFarmer?<Menu label="發行新種子" onPress={()=>router.push('/issue-seed')}/>:<Menu label="合作農家申請" onPress={()=>router.push('/farmer-application')}/>}
+ {profile?.role==='admin'?<Menu label="合作農家審核" onPress={()=>router.push('/admin-farmers')}/>:null}
  <Menu label="隱私與帳號設定"/>
  </Card><Button title="登出" secondary onPress={logout}/></RequireAuth></Screen>
 }
