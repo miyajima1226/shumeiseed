@@ -8,6 +8,8 @@ import { colors, radius } from '@/lib/theme';
 
 function seedCodeFromQr(data:string){
   const raw=data.trim();
+  const passportMatch=raw.match(/\/seed-passport\/([^?#/]+)/i);
+  if(passportMatch?.[1]) return decodeURIComponent(passportMatch[1]);
   const urlMatch=raw.match(/\/seed\/([^?#/]+)/i);
   if(urlMatch?.[1]) return decodeURIComponent(urlMatch[1]);
   const schemeMatch=raw.match(/^seedpassport:\/\/seed\/([^?#/]+)/i);
