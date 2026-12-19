@@ -8,6 +8,7 @@ type AuthContextValue={
   session:Session|null; user:User|null; loading:boolean; configured:boolean;
   signIn:(email:string,password:string)=>Promise<void>;
   register:(payload:RegisterPayload)=>Promise<{needsEmailVerification:boolean}>;
+  resendSignupEmail:(email:string)=>Promise<void>;
   signOut:()=>Promise<void>;
 };
 const AuthContext=createContext<AuthContextValue|null>(null);
@@ -34,8 +35,9 @@ export function AuthProvider({children}:PropsWithChildren){
   },[]);
   const signIn=useCallback(async(email:string,password:string)=>{ if(!supabase) throw new Error('尚未設定 Supabase'); const {error}=await supabase.auth.signInWithPassword({email,password}); if(error) throw error; },[]);
   const register=useCallback(async(payload:RegisterPayload)=>{ if(!supabase) throw new Error('尚未設定 Supabase'); await savePendingRegistration(payload); const {data,error}=await supabase.auth.signUp({email:payload.email,password:payload.password,options:{data:{display_name:payload.displayName}}}); if(error) throw error; if(data.session) await completePendingProfile(data.user!.id); return {needsEmailVerification:!data.session}; },[]);
+  const resendSignupEmail=useCallback(async(email:string)=>{ if(!supabase) throw new Error('尚未設定 Supabase'); const {error}=await supabase.auth.resend({type:'signup',email:email.trim()}); if(error) throw error; },[]);
   const signOut=useCallback(async()=>{ if(!supabase) return; const {error}=await supabase.auth.signOut(); if(error) throw error; },[]);
-  const value=useMemo(()=>({session,user:session?.user??null,loading,configured:Boolean(supabase),signIn,register,signOut}),[session,loading,signIn,register,signOut]);
+  const value=useMemo(()=>({session,user:session?.user??null,loading,configured:Boolean(supabase),signIn,register,resendSignupEmail,signOut}),[session,loading,signIn,register,resendSignupEmail,signOut]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 export function useAuth(){ const v=useContext(AuthContext); if(!v) throw new Error('useAuth must be used within AuthProvider'); return v; }
